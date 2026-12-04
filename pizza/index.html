@@ -80,21 +80,26 @@
 // ===== CONFIGURE AQUI =====
 const NOME_LOJA = "Sua Pizzaria";
 const WHATSAPP = "5511992845191"; // DDI + DDD + número, só dígitos
-const SABORES = [
-  { nome: "Mussarela",           desc: "Molho de tomate, mussarela e orégano",       preco: 42 },
-  { nome: "Calabresa",           desc: "Calabresa fatiada, cebola e mussarela",      preco: 46 },
-  { nome: "Portuguesa",          desc: "Presunto, ovo, cebola, ervilha e mussarela", preco: 50 },
-  { nome: "Frango com Catupiry", desc: "Frango desfiado e Catupiry cremoso",         preco: 52 },
-  { nome: "Margherita",          desc: "Mussarela, tomate fresco e manjericão",      preco: 48 },
-  { nome: "Quatro Queijos",      desc: "Mussarela, provolone, parmesão e Catupiry",  preco: 54 }
-];
-// ==========================
-const brl = n => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-const link = txt => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
-const $ = id => document.getElementById(id);
-let atual = null;
+// const SABORES = [
+//   { nome: "Mussarela",           desc: "Molho de tomate, mussarela e orégano",       preco: 42 },
+//   { nome: "Calabresa",           desc: "Calabresa fatiada, cebola e mussarela",      preco: 46 },
+//   { nome: "Portuguesa",          desc: "Presunto, ovo, cebola, ervilha e mussarela", preco: 50 },
+//   { nome: "Frango com Catupiry", desc: "Frango desfiado e Catupiry cremoso",         preco: 52 },
+//   { nome: "Margherita",          desc: "Mussarela, tomate fresco e manjericão",      preco: 48 },
+//   { nome: "Quatro Queijos",      desc: "Mussarela, provolone, parmesão e Catupiry",  preco: 54 }
+// ];
 
-$("lista").innerHTML = SABORES.map((s, i) => `
+
+
+let SABORES = []
+
+async function carregarSabores() {
+  try {    
+    const resp = await fetch('https://raffcosta-e2hqetb2cpg2hnbp.westus3-01.azurewebsites.net');
+    // console.log(resp)
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    SABORES = await resp.json();    
+    $("lista").innerHTML = SABORES.map((s, i) => `
   <div class="col"><div class="card h-100"><div class="card-body d-flex flex-column">
     <h3 class="card-title h5">${s.nome}</h3>
     <p class="card-text text-secondary">${s.desc}</p>
@@ -102,6 +107,19 @@ $("lista").innerHTML = SABORES.map((s, i) => `
       <span class="preco">${brl(s.preco)}</span>
       <button class="btn btn-principal" data-i="${i}">Pedir</button>
     </div></div></div></div>`).join("");
+    //iniciarApp(); // renderize o cardápio aqui
+  } catch (err) {
+    console.error('Erro ao carregar sabores:', err);
+  }
+}
+carregarSabores()
+// ==========================
+const brl = n => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const link = txt => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
+const $ = id => document.getElementById(id);
+let atual = null;
+
+
 
 const modal = new bootstrap.Modal($("modalPedido"));
 $("lista").addEventListener("click", e => {
