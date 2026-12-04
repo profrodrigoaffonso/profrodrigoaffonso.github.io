@@ -95,7 +95,7 @@ let SABORES = []
 
 async function carregarSabores() {
   try {    
-    const resp = await fetch('https://raffcosta-e2hqetb2cpg2hnbp.westus3-01.azurewebsites.net');
+    const resp = await fetch('https://raffcosta-e2hqetb2cpg2hnbp.westus3-01.azurewebsites.net?api=pizza');
     // console.log(resp)
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     SABORES = await resp.json();    
